@@ -511,31 +511,31 @@ actions:
           plots: output/tables/plot_*.svg
 
   mediation_migrant_sc:
-      run: r:v2 analysis/2_1_mediation.R migrant sc
+      run: r:v2 analysis/2_1_mediation.R migrant_bin sc
       needs:
         - data_process_bl
         - data_process_outcome_covid_2022
       outputs:
         moderately_sensitive:
-          med: output/tables/mediation_covid_aft*_migrant_sc.csv
+          med: output/tables/mediation_covid_aft*_migrant_bin_sc.csv
 
   mediation_migrant_gp:
-      run: r:v2 analysis/2_1_mediation.R migrant gp
+      run: r:v2 analysis/2_1_mediation.R migrant_bin gp
       needs:
         - data_process_bl
         - data_process_outcome_covid_2022
       outputs:
         moderately_sensitive:
-          med: output/tables/mediation_covid_aft*_migrant_gp.csv
+          med: output/tables/mediation_covid_aft*_migrant_bin_gp.csv
 
   mediation_migrant_emerg:
-      run: r:v2 analysis/2_1_mediation.R migrant emerg
+      run: r:v2 analysis/2_1_mediation.R migrant_bin emerg
       needs:
         - data_process_bl
         - data_process_outcome_covid_2022
       outputs:
         moderately_sensitive:
-          med: output/tables/mediation_covid_aft*_migrant_emerg.csv
+          med: output/tables/mediation_covid_aft*_migrant_bin_emerg.csv
 
   mediation_english_language_sc:
       run: r:v2 analysis/2_1_mediation.R english_language sc

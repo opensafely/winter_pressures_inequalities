@@ -37,6 +37,13 @@ prepare_data <- function(file_patterns, output_file) {
                 recent_bmi >= 30 ~ "obese",
                 TRUE ~ "Missing"
             ),
+            # Generating a binary migrant variable where unknown is assumed not to be a migrant
+            migrant_bin = case_when(
+                migrant == "Migrant" ~ "Migrant",
+                migrant == "Non-migrant" ~ "Non-migrant",
+                migrant == "Unknown" ~ "Non-migrant",
+
+            ),
             ethnicity6_from_codes = relevel(factor(ethnicity6_gp,
                                      levels = c("1", "2", "3", "4", "5"),
                                      labels = c("White", "Mixed",
@@ -134,7 +141,7 @@ prepare_data <- function(file_patterns, output_file) {
             patient_id, min_start_yr, ethnicity6_combined, ethnicity16_combined, sex,
             age_group, age_infants, urban_rural_5, imd_quintile,
             ends_with("atrisk_grp"), starts_with("vacc_"),
-            starts_with("prior_"), bmi_category, migrant, english_language
+            starts_with("prior_"), bmi_category, migrant_bin, english_language
         ) %>%
         write_feather(here("output", output_file)
     )

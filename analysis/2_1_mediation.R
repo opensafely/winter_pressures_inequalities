@@ -223,14 +223,14 @@ run_mediation_collapsed <- function(group, mediator) {
   print(table(data_df[[eth_var]]))
 
   # Mediator model
-  med_formula <- as.formula(paste0(mediator, " ~ ", eth_var, "+ age_group + sex"))
+  med_formula <- as.formula(paste0(mediator, " ~ ", eth_var, "+ age_group + sex + min_start_yr_out"))
   med_fit <- if (is_ordinal) {
     MASS::polr(med_formula, data = data_df, Hess = TRUE)
   } else {
     glm(med_formula, data = data_df, family = binomial(link = "logit"))
   }
   # Outcome model
-  out_formula <- as.formula(paste0("Surv(", outcome_stop, ", ", outcome_binary, ") ~ ", eth_var," + sex + age_group + ", mediator))
+  out_formula <- as.formula(paste0("Surv(", outcome_stop, ", ", outcome_binary, ") ~ ", eth_var," + sex + age_group + min_start_yr_out + ", mediator))
   out_fit <- survreg(out_formula, data = data_df, dist = "weibull", robust = TRUE)
 
   # Mediation
