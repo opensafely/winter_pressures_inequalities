@@ -91,7 +91,7 @@ build_adjustment_terms <- function(adjustment, difference) {
   switch(adjustment,
     "unadjusted"  = "",
     "age_sex"     = " + age_group + sex",
-    "migration"   = " + age_group + sex + migrant + english_language",
+    "migration"   = " + age_group + sex + migrant_bin + english_language",
     "area"        = if (difference == "imd_quintile") {
       " + age_group + sex + urban_rural_5"
     } else {

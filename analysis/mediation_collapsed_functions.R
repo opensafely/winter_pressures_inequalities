@@ -159,13 +159,15 @@ mediate_collapsed <- function(med_fit, out_fit, data, treat, mediator,
     row.names = NULL
   )
 
-  # effects on the log time scale are log time ratios, so exponentiate them
-  # (not the proportion mediated, which is already a ratio)
+  # effects on the log time scale are log time ratios. Exponentiate every
+  # pseudo-posterior draw, then summarise (mean and percentile CI), so the
+  # time ratio point estimate is mean(exp(draws)), not exp(mean(draws)).
+  # Not applied to the proportion mediated, which is already a ratio.
   if (is_survreg && scale == "log") {
-    effect_rows <- out$term != "Prop. Mediated"
-    out$time_ratio <- ifelse(effect_rows, exp(out$estimate), NA)
-    out$tr.low     <- ifelse(effect_rows, exp(out$conf.low), NA)
-    out$tr.high    <- ifelse(effect_rows, exp(out$conf.high), NA)
+    tr_draws <- list(exp(delta.avg), exp(zeta.avg), exp(tau))   # ACME, ADE, Total Effect
+    out$time_ratio <- c(sapply(tr_draws, mean), NA)             # NA for Prop. Mediated
+    out$tr.low     <- c(sapply(tr_draws, function(x) ci(x)[1]), NA)
+    out$tr.high    <- c(sapply(tr_draws, function(x) ci(x)[2]), NA)
   }
   out
 }
