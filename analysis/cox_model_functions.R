@@ -74,7 +74,7 @@ prep_covariates <- function(data_df) {
       age_group        = relevel(factor(as.character(age_group), ordered = FALSE), ref = "adult_under_65"),
       sex              = factor(as.character(sex), ordered = FALSE),
       urban_rural_5    = relevel(factor(as.character(urban_rural_5), ordered = FALSE), ref = "Urban minor conurbation"),
-      migrant          = relevel(factor(as.character(migrant), ordered = FALSE), ref = "Non-migrant"),
+      migrant_bin          = relevel(factor(as.character(migrant_bin), ordered = FALSE), ref = "Non-migrant"),
       english_language = relevel(factor(as.character(english_language), ordered = FALSE), ref = "TRUE")
     ) %>%
     filter(imd_quintile != "Unknown") %>%
@@ -99,7 +99,7 @@ build_adjustment_terms <- function(adjustment, difference) {
     },
     "health"      = " + age_group + sex + flu_atrisk_grp + covid_atrisk_grp + prior_flu_vacc_bin + prior_covid_vacc_bin + bmi_category",
     "health_2018" = " + age_group + sex + flu_atrisk_grp + prior_flu_vacc_bin + bmi_category",
-    "all"         = " + age_group + sex + migrant + english_language + imd_quintile + urban_rural_5 + flu_atrisk_grp + covid_atrisk_grp + prior_flu_vacc_bin + prior_covid_vacc_bin + bmi_category",
+    "all"         = " + age_group + sex + migrant_bin + english_language + imd_quintile + urban_rural_5 + flu_atrisk_grp + covid_atrisk_grp + prior_flu_vacc_bin + prior_covid_vacc_bin + bmi_category",
     stop("Unknown adjustment: ", adjustment)
   )
 }
