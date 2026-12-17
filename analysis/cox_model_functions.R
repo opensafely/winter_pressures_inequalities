@@ -18,11 +18,11 @@ library(car)
 # equivalent (kept alongside it in the arrow file), needed to restrict
 # follow-up to a calendar period.
 COX_OUTCOMES <- tibble::tribble(
-  ~outcome_name,     ~stop_var,      ~date_stop_var,      ~binary_var,       ~strata_var,
-  "gp_binary",       "stop_gp",      "date_stop_gp",      "gp_binary",       "year_end_gp",
-  "gp_sens_binary",  "stop_gp_sens", "date_stop_gp_sens", "gp_sens_binary",  "year_end_gp",
-  "sc_binary",       "stop_sc",      "date_stop_sc",      "sc_binary",       "year_end_sc",
-  "emerg_binary",    "stop_emerg",   "date_stop_emerg",   "emerg_binary",    "year_end_emerg"
+  ~outcome_name,     ~stop_var,      ~date_stop_var,      ~binary_var,      
+  "gp_binary",       "stop_gp",      "date_stop_gp",      "gp_binary",      
+  "gp_sens_binary",  "stop_gp_sens", "date_stop_gp_sens", "gp_sens_binary",  
+  "sc_binary",       "stop_sc",      "date_stop_sc",      "sc_binary",     
+  "emerg_binary",    "stop_emerg",   "date_stop_emerg",   "emerg_binary"   
 )
 
 # Read the per-disease outcome dataset
@@ -104,9 +104,9 @@ build_adjustment_terms <- function(adjustment, difference) {
   )
 }
 
-make_cox_formula <- function(difference, rhs_extra, stop_var, binary_var, strata_var, start_var = "start") {
+make_cox_formula <- function(difference, rhs_extra, stop_var, binary_var, start_var = "start") {
   as.formula(paste0("Surv(", start_var, ", ", stop_var, ", ", binary_var, ") ~ ",
-                     difference, rhs_extra, " + strata(", strata_var, ")"))
+                     difference, rhs_extra, " + strata(min_start_yr_out)"))
 }
 
 # Restricts follow-up to a calendar period, right-censoring at period_end
@@ -179,7 +179,7 @@ cox_redacted_row <- function(difference, outcome_name, disease, reason, extra_co
 # Redacts every outcome with the same reason - used when a whole stratum
 # has to be skipped (e.g. no data, or the reference level is missing)
 cox_redacted_grid <- function(difference, disease, reason, extra_cols = list()) {
-  pmap_dfr(COX_OUTCOMES, function(outcome_name, stop_var, date_stop_var, binary_var, strata_var) {
+  pmap_dfr(COX_OUTCOMES, function(outcome_name, stop_var, date_stop_var, binary_var) {
     cox_redacted_row(difference, outcome_name, disease, reason, extra_cols)
   })
 }
@@ -196,7 +196,7 @@ cox_redacted_grid <- function(difference, disease, reason, extra_cols = list()) 
 #     reference level row (HR = 1) is added so its counts are reported too
 # Any period restriction must already have been applied to data_df, so that
 # the event checks count only events within the period being modelled.
-fit_or_redact <- function(data_df, difference, outcome_name, stop_var, date_stop_var, binary_var, strata_var,
+fit_or_redact <- function(data_df, difference, outcome_name, stop_var, date_stop_var, binary_var, 
                            disease, rhs_extra, full_var = TRUE, min_events = 7,
                            interaction_var = NULL, level_counts = NULL,
                            extra_cols = list(), context_label = "") {
@@ -221,7 +221,7 @@ fit_or_redact <- function(data_df, difference, outcome_name, stop_var, date_stop
 
   df_fit <- data_df
 
-  formula <- make_cox_formula(difference, rhs_extra, stop_var, binary_var, strata_var)
+  formula <- make_cox_formula(difference, rhs_extra, stop_var, binary_var)
   # car::Anova() (used for the interaction LRT) refits reduced models by
   # re-evaluating the stored call in environment(formula(fit)). Since
   # make_cox_formula() is a top-level function (not nested inside this one,
@@ -289,7 +289,7 @@ run_all_outcomes <- function(data_df, disease, difference, rhs_extra,
   # the interaction term can't be estimated and car::Anova() errors out on
   # aliased coefficients rather than getting a clean redaction.
   group_vars <- if (!is.null(interaction_var)) c(difference, interaction_var) else difference
-  pmap_dfr(COX_OUTCOMES, function(outcome_name, stop_var, date_stop_var, binary_var, strata_var) {
+  pmap_dfr(COX_OUTCOMES, function(outcome_name, stop_var, date_stop_var, binary_var) {
     df_outcome <- data_df
     if (!is.null(period)) {
       df_outcome <- restrict_period(df_outcome, stop_var, date_stop_var, binary_var, period$start, period$end)
@@ -307,7 +307,7 @@ run_all_outcomes <- function(data_df, disease, difference, rhs_extra,
       )
 
     fit_or_redact(
-      df_outcome, difference, outcome_name, stop_var, date_stop_var, binary_var, strata_var,
+      df_outcome, difference, outcome_name, stop_var, date_stop_var, binary_var, 
       disease, rhs_extra,
       full_var = full_var,
       interaction_var = interaction_var,

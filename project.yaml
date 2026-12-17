@@ -519,6 +519,15 @@ actions:
         moderately_sensitive:
           med: output/tables/mediation_covid_aft*_migrant_bin_sc.csv
 
+  mediation_migrant_sc_no_yr:
+      run: r:v2 analysis/2_1_mediation.R migrant_bin sc FALSE
+      needs:
+        - data_process_bl
+        - data_process_outcome_covid_2022
+      outputs:
+        moderately_sensitive:
+          med: output/tables/mediation_covid_aft*_migrant_bin_sc_noyear.csv
+
   mediation_migrant_gp:
       run: r:v2 analysis/2_1_mediation.R migrant_bin gp
       needs:

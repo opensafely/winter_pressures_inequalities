@@ -15,6 +15,7 @@ fs::dir_create(outdir)
 args <- commandArgs(trailingOnly = TRUE)
 mediator_arg <- args[1]
 outcome_arg <- args[2]
+adj_year_arg <- if (length(args) >= 3) as.logical(args[3]) else TRUE
 #period_arg <- args[2]
 #ethnic_arg <- args[3]
 
@@ -187,7 +188,7 @@ outcome_stop <- paste0("stop_",outcome_arg)
 # ---------------------------------------------------------------------------
 source(here("analysis", "mediation_collapsed_functions.R"))
 
-run_mediation_collapsed <- function(group, mediator) {
+run_mediation_collapsed <- function(group, mediator, adj_year = adj_year_arg) {
   data_df <- data_covid %>%
     filter(.data[[eth_var]] %in% c(group, ref_group))
 
@@ -222,15 +223,24 @@ run_mediation_collapsed <- function(group, mediator) {
   print("Checking size dataset")
   print(table(data_df[[eth_var]]))
 
+    # Covariates used in both models; entry year (as a factor) is optional
+  covars <- "age_group + sex"
+  if (adj_year) {
+    data_df$min_start_yr_out <- factor(data_df$min_start_yr_out)
+    covars <- paste0(covars, " + min_start_yr_out")
+  }
+
   # Mediator model
-  med_formula <- as.formula(paste0(mediator, " ~ ", eth_var, "+ age_group + sex + min_start_yr_out"))
+  med_formula <- as.formula(paste0(mediator, " ~ ", eth_var, " + ", covars))
   med_fit <- if (is_ordinal) {
     MASS::polr(med_formula, data = data_df, Hess = TRUE)
   } else {
     glm(med_formula, data = data_df, family = binomial(link = "logit"))
   }
   # Outcome model
-  out_formula <- as.formula(paste0("Surv(", outcome_stop, ", ", outcome_binary, ") ~ ", eth_var," + sex + age_group + min_start_yr_out + ", mediator))
+  out_formula <- as.formula(paste0("Surv(", outcome_stop, ", ", outcome_binary, ") ~ ",
+                                   eth_var, " + ", covars, " + ", mediator))
+
   out_fit <- survreg(out_formula, data = data_df, dist = "weibull", robust = TRUE)
 
   # Mediation
@@ -243,7 +253,7 @@ run_mediation_collapsed <- function(group, mediator) {
   rm(data_df, med_fit, out_fit)
   gc()
 
-  med_tidy %>% mutate(group = group, mediator = mediator, outcome = outcome_arg)
+  med_tidy %>% mutate(group = group, mediator = mediator, outcome = outcome_arg, adj_year = adj_year)
 }
 
 # A failure for one group (e.g. a small group whose models don't converge)
@@ -264,5 +274,5 @@ collapsed_outputs <- map(
 )
 
 all_results_collapsed <- bind_rows(collapsed_outputs)
-write.csv(all_results_collapsed, file.path(outdir, paste0("mediation_covid_aft_collapsed_", mediator_arg,"_",outcome_arg,".csv")), row.names = FALSE)
+write.csv(all_results_collapsed, file.path(outdir, paste0("mediation_covid_aft_collapsed_", mediator_arg,"_",outcome_arg, if (!adj_year_arg) "_noyear",".csv")), row.names = FALSE)
 
