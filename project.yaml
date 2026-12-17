@@ -243,13 +243,13 @@ actions:
           #data_flu_rsv: output/an_bl_data_flu_rsv_*.arrow
 
   data_process_outcome_covid_2022:
-      run: r:v2 analysis/data_processing_outcomes.R covid covid 2022 2025
+      run: r:v2 analysis/data_processing_outcomes.R covid covid 2022 2024
       needs: 
       #- generate_dataset_covid_2021
       - generate_dataset_covid_2022
       - generate_dataset_covid_2023
       - generate_dataset_covid_2024
-      - generate_dataset_covid_2025
+      #- generate_dataset_covid_2025
       - data_process_bl
       outputs: 
         highly_sensitive:
